@@ -19,3 +19,11 @@ overrides:
   "@xmldom/xmldom": "0.8.15"
   "baseline-browser-mapping": "2.11.0"
   "source-map-js": "1.2.2"
+
+  # Spain host security refresh, 2026-12-08
+  "ws@>=8 <8.23.0": "8.23.0"
+  "ws@>=7 <7.5.14": "7.5.14"
+  "zod@>=4 <4.6.6": "4.6.6"
+  "cross-spawn@>=7 <7.1.1": "7.1.1"
+  "terser@>=5 <5.51.3": "5.51.3"
+  "@babel/core@>=7 <7.29.1": "7.29.17"

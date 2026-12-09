@@ -1,0 +1,5 @@
+# Replace hostname and validate with caddy validate before activation.
+# TLS endpoint only; internal ports remain bound to loopback.
+realm.example.invalid {
+    reverse_proxy 127.0.0.1:3103
+}

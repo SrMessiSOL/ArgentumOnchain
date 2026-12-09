@@ -1,5 +1,7 @@
 # Community testing release gate
 
+2026-12-08 Spain migration preparation: see [Spain host migration](SPAIN-HOST-MIGRATION.md). A clean worktree at GitHub 4c8d14c preserves the historical dirty Windows checkout. New Linux units/templates are preparation artifacts; no Spanish server is purchased, installed, migrated or public. Windows services were observed stopped. Latest encrypted source archive metadata is dated 2026-12-04, but its current restore/off-host status has not been verified. Current dependency audit findings must be resolved/reviewed before the new host opens. The earlier Windows test receipts do not satisfy Linux migration checks.
+
 Status on 2026-10-07: **not approved for public testing yet**. Mainnet remains a later release. Passing local checks is evidence for those checks only.
 
 2026-10-08 backup follow-up: encrypted Drive upload and complete downloaded SHA-256 verification passed on the intended host. Online single-volume snapshot, archive authentication, file manifest verification and isolated physical PostgreSQL WAL recovery also passed; fixture stopped and live game uptime preserved. This test had zero players. Automatic creation task is prepared but not installed; gameplay latency, pending-operation recovery, scheduled-identity execution and alerts remain open checks. See [online realm backups](ONLINE-REALM-BACKUPS.md). This does not open public testing.

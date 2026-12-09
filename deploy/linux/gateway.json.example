@@ -1,0 +1,9 @@
+{
+  "enabled": false,
+  "metadataEnabled": true,
+  "rankedBridgeEnabled": false,
+  "maxGameConnections": 100,
+  "siteOrigin": "https://argentum-onchain.vercel.app",
+  "backendOrigin": "https://realm.example.invalid",
+  "proxyHmacKey": "REPLACE_LOCALLY_WITH_EXISTING_VERCEL_PROXY_KEY"
+}
