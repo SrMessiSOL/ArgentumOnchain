@@ -1,0 +1,94 @@
+name: Spain preparation (isolated, no deployment)
+
+on:
+  push:
+    branches: [prepare/spain-host-20261208]
+    paths:
+      - '.github/workflows/spain-preparation.yml'
+      - 'deploy/linux/**'
+      - 'api/**'
+      - 'server/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spain-preparation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  private-fixtures:
+    # Standard runners are free for this public repository. Never run on a
+    # self-hosted machine or attach a production environment/secret here.
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-bookworm
+        env:
+          POSTGRES_USER: aochain_test_admin
+          POSTGRES_PASSWORD: disposable-ci-fixture-only
+        ports:
+          - '127.0.0.1:55439:5432'
+        options: >-
+          --health-cmd "pg_isready -U aochain_test_admin"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.23.0'
+      - name: Install pinned package manager
+        run: npm install --global pnpm@11.19.0
+      - name: Install locked dependencies
+        run: |
+          pnpm --dir api install --frozen-lockfile
+          pnpm --dir server install --frozen-lockfile
+      - name: Build API and game
+        run: |
+          pnpm --dir api run build
+          pnpm --dir server run build
+      - name: Offline package and SDK checks
+        run: node deploy/linux/test-preparation.cjs
+      - name: Real PostgreSQL signer role isolation
+        working-directory: api
+        env:
+          AOCHAIN_SECURITY_ADMIN_DATABASE_URL: postgresql://aochain_test_admin:disposable-ci-fixture-only@127.0.0.1:55439/postgres
+        run: node scripts/signer-reader.test.cjs
+      - name: API recovery and transaction fixtures
+        working-directory: api
+        run: |
+          node --no-addons scripts/expired-mint-proof.test.cjs
+          node --no-addons scripts/expired-mint-reconciliation.test.cjs
+          node --no-addons scripts/signer-lifecycle.test.cjs
+          pnpm exec vitest run src/tests/receipt-finality.test.ts src/tests/request-body-limits.test.ts src/tests/economy-rpc.test.ts src/tests/economy-transaction.test.ts src/tests/game-asset-transactions.test.ts src/tests/rpc-capacity.test.ts src/tests/chain-request-budget.test.ts
+      - name: Gateway and actual socket dispatch fixtures
+        run: node --no-addons --test scripts/backend-gateway.test.cjs scripts/backend-proxy-proof.test.cjs server/tests/api-request.test.cjs server/tests/movement-inventory-admission.test.cjs
+      - name: Verify Bash and prepare stopped Linux units
+        run: |
+          bash -n deploy/linux/prepare-host.sh
+          sudo ln -sf "$(command -v node)" /usr/local/bin/node
+          sudo bash deploy/linux/prepare-host.sh
+          for role in api game signer gateway; do
+            if systemctl is-active --quiet "aochain-$role.service"; then
+              echo 'Preparation unexpectedly started a service'
+              exit 1
+            fi
+          done
+      - name: Confirm Linux custody boundary using disposable files
+        run: |
+          sudo install -m 0640 -o root -g aochain-signer /dev/null /var/lib/aochain/signer/custody/fixture-not-a-key
+          sudo -u aochain-signer test -r /var/lib/aochain/signer/custody/fixture-not-a-key
+          for role in api game gateway; do
+            if sudo -u "aochain-$role" test -r /var/lib/aochain/signer/custody/fixture-not-a-key; then
+              echo 'Unexpected cross-service read access'
+              exit 1
+            fi
+          done
+          echo 'Disposable Linux checks passed. No realm was restored or deployed.'
