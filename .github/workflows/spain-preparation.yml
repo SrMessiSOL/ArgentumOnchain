@@ -74,6 +74,11 @@ jobs:
           AOCHAIN_SECURITY_ADMIN_DATABASE_URL: postgresql://aochain_test_admin:disposable-ci-fixture-only@127.0.0.1:55439/postgres
           AOCHAIN_TEST_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: node scripts/migration-roundtrip.test.cjs
+      - name: Native API schema-owner separation fixture
+        working-directory: api
+        env:
+          AOCHAIN_SECURITY_ADMIN_DATABASE_URL: postgresql://aochain_test_admin:disposable-ci-fixture-only@127.0.0.1:55439/postgres
+        run: node scripts/api-role.test.cjs
       - name: API recovery and transaction fixtures
         working-directory: api
         run: |
