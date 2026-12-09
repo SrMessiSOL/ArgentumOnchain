@@ -8,6 +8,7 @@ on:
       - 'deploy/linux/**'
       - 'api/**'
       - 'server/**'
+      - 'frontend/**'
   workflow_dispatch:
 
 permissions:
@@ -50,17 +51,29 @@ jobs:
         run: |
           pnpm --dir api install --frozen-lockfile
           pnpm --dir server install --frozen-lockfile
+          pnpm --dir frontend install --frozen-lockfile
       - name: Build API and game
         run: |
           pnpm --dir api run build
           pnpm --dir server run build
       - name: Offline package and SDK checks
         run: node deploy/linux/test-preparation.cjs
+      - name: Build private frontend
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          NEXT_PUBLIC_REALM_ENABLED: '0'
+        run: pnpm --dir frontend run build
       - name: Real PostgreSQL signer role isolation
         working-directory: api
         env:
           AOCHAIN_SECURITY_ADMIN_DATABASE_URL: postgresql://aochain_test_admin:disposable-ci-fixture-only@127.0.0.1:55439/postgres
         run: node scripts/signer-reader.test.cjs
+      - name: Native logical dump and pending-operation restore fixture
+        working-directory: api
+        env:
+          AOCHAIN_SECURITY_ADMIN_DATABASE_URL: postgresql://aochain_test_admin:disposable-ci-fixture-only@127.0.0.1:55439/postgres
+          AOCHAIN_TEST_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: node scripts/migration-roundtrip.test.cjs
       - name: API recovery and transaction fixtures
         working-directory: api
         run: |
