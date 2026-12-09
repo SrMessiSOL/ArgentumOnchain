@@ -10,6 +10,14 @@ The expanded run passed locked Linux dependency installs, API/game/frontend prod
 
 The native logical migration fixture created two fresh databases inside an isolated PostgreSQL container, seeded synthetic pending mint/stake/SPL operations, dumped the source with pg_dump, exercised authenticated encryption/tamper rejection in memory, restored with pg_restore and compared all seeded state. Recorded bytes/signatures and character locks were preserved. Database triggers rejected an unguarded unlock and the pending-operation index rejected a duplicate mint. The fixture databases were removed afterward. Synthetic bytes are not real wallet signatures and no chain operation was submitted.
 
+[Run 48214687081](https://github.com/SrMessiSOL/ArgentumOnchain/actions/runs/48214687081), commit `c51a070814ba62a03920d770e71d4d1ae7f9b7e1`, also passed the full workflow with the new API SQL role policy. A genuine separate fixture login exercised API SELECT/INSERT/UPDATE/DELETE and default grants, while CREATE/TEMP/ALTER/DROP/TRUNCATE, role creation, owner SET ROLE, private role-catalog reads and superuser escalation were denied. The bootstrap role remains NOLOGIN after the test. No source database role was changed.
+
+## Real local backup follow-up
+
+An authenticated local encrypted snapshot dated 2026-12-04 passed file hashes, immutable custody-key comparison, isolated native PostgreSQL WAL recovery and read-only aggregate queries; the restore fixture was stopped. Private receipts/counts remain in protected local operational storage or operator workspace, not Git. This supersedes the earlier lack of current local restore evidence, but does not establish fresh-source equivalence, cloud retrieval or actual Linux realm migration.
+
+The private portable-export command was not executed because Windows reported its elevation request cancelled. A prepared script is not an exported realm. The cloud worker still reports `rateLimitExceeded`; no fresh successful matching cloud roundtrip is claimed. Additional cloud configuration inspection did not complete.
+
 ## Completed checks
 
 - Frozen baseline API, game and frontend dependency installations.
@@ -43,7 +51,7 @@ Peer warnings remain for historical SDK TypeScript ranges and optional ws addons
 
 - The initial direct signer-reader invocation refused without its dedicated fixture, and Windows elevation for a local fixture was cancelled. The later successful Linux CI run supplies native SQL isolation evidence without accessing Windows realm files.
 - No actual-realm dump restore, live native PostgreSQL gameplay concurrency, running-service sandbox test, destination Linux backup automation or Spanish networking/wallet lifecycle has run. Generic CI evidence does not approve an untested destination host.
-- Latest source encrypted archive metadata observed: 2026-12-04, approximately 97 MB. Current restore and downloaded off-host verification have not been repeated. Custody/journal/budget/provisioning directories and the PostgreSQL data directory exist; existence is not a recovery test.
+- Latest source encrypted archive metadata observed: 2026-12-04, approximately 97 MB. Local restore has now passed as described above. Downloaded off-host verification and fresh-source equivalence remain unverified; existence of current custody/journal/budget/provisioning/data directories alone is not a recovery test.
 - Historical checkout comparison (line-ending normalized): 138 files match clean GitHub, 20 differ, eight are local-only temporary compiler configurations. Preserve that checkout; do not replace the clean baseline with its older files. Local inventory stays outside Git.
 
 Public admission on the Spanish host remains blocked by the migration procedure until target-host evidence passes.
