@@ -11,7 +11,8 @@ Baseline: 4c8d14c. Checks run in a separate clean worktree on Windows with Node 
 - Real SDK offline custody lifecycle, durable signed receipt replay and encrypted journal/budget recovery passed, including a separate run with native addon loading disabled. No live chain submission was made.
 - Gateway/proxy and actual socket dispatch during delayed inventory writes passed under `--no-addons` (10 runner results; 7 gateway cases plus the proxy, HTTP request and inventory dispatch scripts). A 100-socket admission fixture is not a 100-player gameplay benchmark.
 - Hosted startup policy rejected 20 unsafe configurations plus checkout environment injection; restricted systemd unit generation tests and Node syntax checks passed.
-- SDK startup test verifies native addon loading is rejected (`ERR_DLOPEN_DISABLED`) and loading the current Solana/Metaplex SDK entry points does not load stream-json. This does not prove full application reachability.
+- SDK startup test verifies native addon loading is rejected (`ERR_DLOPEN_DISABLED`) and loading the current Solana/Metaplex SDK entry points plus two mocked HTTP JSON-RPC reads do not load stream-json. This does not prove full application reachability.
+- Private environment policy fixtures reject shared/mismatched credentials, privileged or remote DB identities, public listeners, API custody paths and unpaused settlement. Migration payload fixtures reject corrupted/missing/unlisted files, traversal, hardlinks and case-colliding names while preserving fixture contents. These checks run with `node deploy/linux/test-preparation.cjs`, without a cloud server or realm secrets.
 - Refreshed frontend Next 16.4.5 production build and TypeScript passed; all 59 static-generation steps completed. Ranking fallback warnings remain expected because no backend was running for this build. This build did not deploy the site or enable the realm.
 
 ## Dependency refresh

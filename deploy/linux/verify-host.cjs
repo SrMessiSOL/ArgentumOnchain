@@ -1,5 +1,7 @@
 // Read-only post-install check. Run as root after private restore, before admission.
 const fs=require('node:fs'),{spawnSync}=require('node:child_process');
+const {parseEnv}=require('node:util');
+const {validateCredentials}=require('./host-policy.cjs');
 function check(ok,message){if(!ok)throw Error(message);}
 async function main(){
  check(process.platform==='linux'&&process.getuid()===0,'Run read-only verifier as root on Linux');
@@ -7,10 +9,13 @@ async function main(){
   const unit=spawnSync('systemctl',['show',`aochain-${name}.service`,'--property=ExecStart','--value'],{encoding:'utf8'});
   check(unit.status===0&&unit.stdout.includes('--no-addons'),`${name}: native addon loading is not disabled`);
  }
+ const environments={};
  for(const name of ['api','game','signer']){
-  const st=fs.statSync(`/etc/aochain/${name}.env`);
-  check(st.uid===0&&(st.mode&0o777)===0o600,`${name}: environment must be root-owned 0600`);
+  const file=`/etc/aochain/${name}.env`,st=fs.lstatSync(file);
+  check(st.isFile()&&!st.isSymbolicLink()&&st.uid===0&&(st.mode&0o777)===0o600,`${name}: environment must be a root-owned regular 0600 file`);
+  environments[name]=parseEnv(fs.readFileSync(file,'utf8'));
  }
+ validateCredentials(environments);
  const cfg=JSON.parse(fs.readFileSync('/etc/aochain/gateway.json','utf8'));
  check(cfg.enabled===false,'Keep admission closed during private restore verification');
  check(cfg.rankedBridgeEnabled!==true,'Ranked bridge requires separate review');

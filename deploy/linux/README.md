@@ -5,7 +5,7 @@ Read [the migration procedure](../../docs/SPAIN-HOST-MIGRATION.md) before use. T
 From a clean source checkout:
 
 ```sh
-node deploy/linux/render.test.cjs
+node deploy/linux/test-preparation.cjs
 node deploy/linux/render.cjs /tmp/aochain-reviewed-units
 ```
 
@@ -25,6 +25,14 @@ After the private restore and controlled service startup, with gateway still clo
 sudo /usr/local/bin/node deploy/linux/verify-host.cjs
 ```
 
-This read-only check verifies configured native-addon denial, root-only environment files, denied custody access for API/game/gateway, IPv4 loopback listeners and API/game health. It does not verify the database grants, signed transaction recovery, encrypted backup restoration, wallet lifecycle, actual loaded code hashes or public routing. Those are separate gates. It prints no environment values or credential files.
+This read-only check verifies configured native-addon denial, root-only regular environment files, credential separation and matching game/signer credentials, distinct API/signer database roles, paused settlement, denied custody access for API/game/gateway, IPv4 loopback listeners and API/game health. It does not verify the actual database grants, signed transaction recovery, encrypted backup restoration, wallet lifecycle, actual loaded code hashes or public routing. Those are separate gates. It prints no environment values or credential files.
+
+For an already decrypted, **privately staged and authenticated** migration payload containing `realm.dump` and `manifest.json`:
+
+```sh
+node deploy/linux/verify-migration.cjs /private/staging/payload
+```
+
+This tool checks every listed file hash and rejects missing/unlisted files, path traversal, symlinks, hardlinks and duplicate case-folded names. It neither decrypts nor extracts archives, restores SQL, checks the completeness of the custody inventory, nor authenticates the manifest by itself. Verify the encrypted container and safe archive extraction first; the manifest is trusted only as part of that authenticated container. Keep staging outside checkout with restricted permissions. Never use the hash check alone to approve a realm migration.
 
 Use `migration-baseline.sql` against the stopped-source export and isolated restored database to compare aggregate state. Keep results inside the protected/encrypted migration package. Never initialize a new realm or reset pending operations to make a check pass.
