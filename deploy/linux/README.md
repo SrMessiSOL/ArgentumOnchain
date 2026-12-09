@@ -2,6 +2,8 @@
 
 Read [the migration procedure](../../docs/SPAIN-HOST-MIGRATION.md) before use. These files do not buy a VM, install runtimes, move existing data or open player access.
 
+`.github/workflows/spain-preparation.yml` runs this branch's preparation checks on standard public-repository Ubuntu CI with a disposable PostgreSQL container, read-only repository token and no production secrets or deployment. [The expanded Linux run passed](https://github.com/SrMessiSOL/ArgentumOnchain/actions/runs/48200405578). A synthetic logical dump/encryption/restore test preserves pending-operation records and locks; it is not restoration of the real realm. CI is temporary test infrastructure, not free persistent game hosting.
+
 From a clean source checkout:
 
 ```sh

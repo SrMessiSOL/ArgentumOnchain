@@ -14,7 +14,7 @@ Sources: https://api.linode.com/v4/regions/es-mad ; https://api.linode.com/v4/li
 
 `deploy/linux/render.cjs` generates four systemd units, each with a separate unprivileged identity, read-only release code, private temporary directories, restart limits and explicit writable state. The API cannot read signer custody; the game has no database or operations credential. Environment files are root-owned mode 0600, read by systemd, never placed in checkout. Gateway JSON contains an HMAC secret: root-owned, group `aochain-gateway`, mode 0640. Signer custody files are root-owned, group `aochain-signer`, mode 0640; signer journal and budget directories remain signer-owned mode 0700. Keep code root-owned and non-writable by service identities; no service account joins another service group.
 
-`prepare-host.sh` prepares users/directories/units on a new, reviewed host with Node already installed. It installs no runtime, changes no firewall or SSH settings, and starts/enables no service. It does not restore a database or generate authorities. Run `systemd-analyze verify` on the target as part of preparation (the script also does this). Unit generation tests on Windows do not prove Linux sandbox behavior.
+`prepare-host.sh` prepares users/directories/units on a new, reviewed host with Node already installed. It installs no runtime, changes no firewall or SSH settings, and starts/enables no service. It does not restore a database or generate authorities. Run `systemd-analyze verify` on the target as part of preparation (the script also does this). Stopped-unit installation and cross-service custody-file denial passed on an ephemeral Ubuntu CI runner; this does not prove a running service's namespace/sandbox or destination-host permissions. See [validation evidence](SPAIN-PREPARATION-VALIDATION.md).
 
 Build API and game with separate `pnpm install --frozen-lockfile` and `pnpm run build` on a Linux build environment. Retain all required dist assets, scripts, runtime dependencies and schema files. Store immutable versioned releases under `/opt/aochain/releases/<commit>` and point `/opt/aochain/current` to the reviewed version only while services are stopped. Never run build or package installation as a runtime service. Existing Docker compose files are development artifacts and are not this deployment path.
 
@@ -43,7 +43,7 @@ Before destination writes, rollback can restore the previous Vercel endpoints an
 ## Release evidence still required
 
 - Server/account purchase and operator-approved SSH access; stable hostname/TLS.
-- Linux runtime installation, clean Linux builds, systemd sandbox and role-denial checks.
+- Destination runtime installation, running systemd sandbox and role-denial checks. Generic Linux builds, stopped-unit setup and native SQL isolation have passed in CI; repeat host-specific checks on the selected machine.
 - Latest protected source backup and portable logical export, full state inventory.
 - Restored database native concurrency, schema upgrade, real custody/chain lifecycle.
 - Linux automatic encrypted backup/upload/rotation/restore and external monitoring.

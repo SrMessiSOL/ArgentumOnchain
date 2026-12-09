@@ -1,6 +1,14 @@
 # Spain preparation validation — 2026-12-08
 
-Baseline: 4c8d14c. Checks run in a separate clean worktree on Windows with Node 24.21.0. No production service, realm data, authority, signing journal or external admission setting was changed. A Spanish VM does not exist yet.
+Baseline: 4c8d14c. Initial checks ran in a separate clean worktree on Windows with Node 24.21.0. Follow-up checks ran on a standard GitHub-hosted Ubuntu 24.04 runner with Node 24.23.0 and disposable native PostgreSQL 16. No production service, realm data, authority, signing journal or external admission setting was changed. A Spanish VM does not exist yet.
+
+## Linux CI follow-up
+
+[Run 48200405578](https://github.com/SrMessiSOL/ArgentumOnchain/actions/runs/48200405578), source commit `e9a39b372b880787022f555a95de0f724003e048`, completed successfully. An earlier backend-only run at 4afa618 also passed. The repository is public and these use the standard free runner, a read-only repository token and no production environment or secrets. No paid host or large runner was provisioned.
+
+The expanded run passed locked Linux dependency installs, API/game/frontend production builds, offline migration and credential policies, native PostgreSQL signer role isolation, transaction/finality/request-budget fixtures, gateway/proxy/socket dispatch, Bash syntax, actual stopped-unit installation/systemd verification, and Linux cross-service custody-file denial using a disposable empty file. No application services were started by the host installer. This does not exercise a running systemd service's full namespace/sandbox or actual custody.
+
+The native logical migration fixture created two fresh databases inside an isolated PostgreSQL container, seeded synthetic pending mint/stake/SPL operations, dumped the source with pg_dump, exercised authenticated encryption/tamper rejection in memory, restored with pg_restore and compared all seeded state. Recorded bytes/signatures and character locks were preserved. Database triggers rejected an unguarded unlock and the pending-operation index rejected a duplicate mint. The fixture databases were removed afterward. Synthetic bytes are not real wallet signatures and no chain operation was submitted.
 
 ## Completed checks
 
@@ -33,8 +41,8 @@ Peer warnings remain for historical SDK TypeScript ranges and optional ws addons
 
 ## Unfinished evidence
 
-- The signer-reader SQL test requires a dedicated disposable native PostgreSQL cluster; direct invocation refused without that fixture. No privilege isolation pass is claimed from that attempt.
-- No Linux Bash/systemd execution, filesystem access test, native PostgreSQL restore/concurrency, Linux backup automation or live Spanish networking/wallet lifecycle has run.
+- The initial direct signer-reader invocation refused without its dedicated fixture, and Windows elevation for a local fixture was cancelled. The later successful Linux CI run supplies native SQL isolation evidence without accessing Windows realm files.
+- No actual-realm dump restore, live native PostgreSQL gameplay concurrency, running-service sandbox test, destination Linux backup automation or Spanish networking/wallet lifecycle has run. Generic CI evidence does not approve an untested destination host.
 - Latest source encrypted archive metadata observed: 2026-12-04, approximately 97 MB. Current restore and downloaded off-host verification have not been repeated. Custody/journal/budget/provisioning directories and the PostgreSQL data directory exist; existence is not a recovery test.
 - Historical checkout comparison (line-ending normalized): 138 files match clean GitHub, 20 differ, eight are local-only temporary compiler configurations. Preserve that checkout; do not replace the clean baseline with its older files. Local inventory stays outside Git.
 
